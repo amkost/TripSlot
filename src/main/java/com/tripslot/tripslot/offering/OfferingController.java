@@ -1,5 +1,6 @@
 package com.tripslot.tripslot.offering;
 
+import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -13,13 +14,14 @@ public class OfferingController {
         this.service = service;
     }
 
+
     @GetMapping("/api/offerings")
     public List<Offering> getOfferings() {
         return service.findAll();
     }
 
     @PostMapping("/api/offerings")
-    public Offering createOffering(@RequestBody OfferingRequest input) {
+    public Offering createOffering(@Valid @RequestBody OfferingRequest input) {
         return service.create(input);
     }
 
@@ -35,7 +37,7 @@ public class OfferingController {
     }
 
     @PutMapping("/api/offerings/{id}")
-    public ResponseEntity<Offering> updateOffering(@PathVariable long id, @RequestBody OfferingRequest updatedOfferingRequest){
+    public ResponseEntity<Offering> updateOffering(@PathVariable long id, @Valid @RequestBody OfferingRequest updatedOfferingRequest){
         Optional<Offering> updatedOffering = service.update(id, updatedOfferingRequest);
         if(updatedOffering.isEmpty()){
             return ResponseEntity.notFound().build();
