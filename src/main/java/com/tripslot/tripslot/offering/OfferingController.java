@@ -26,35 +26,18 @@ public class OfferingController {
     }
 
     @GetMapping("/api/offerings/{id}")
-    public ResponseEntity<Offering> getOffering(@PathVariable long id) {
-        Optional<Offering> found = service.findById(id);
-        if(found.isEmpty()){
-            return ResponseEntity.notFound().build();
-        } else {
-            return ResponseEntity.ok(found.get());
-        }
-
+    public Offering getOffering(@PathVariable long id) {
+        return service.findById(id);   // always a 200 if it gets here
     }
 
     @PutMapping("/api/offerings/{id}")
-    public ResponseEntity<Offering> updateOffering(@PathVariable long id, @Valid @RequestBody OfferingRequest updatedOfferingRequest){
-        Optional<Offering> updatedOffering = service.update(id, updatedOfferingRequest);
-        if(updatedOffering.isEmpty()){
-            return ResponseEntity.notFound().build();
-        } else {
-            return ResponseEntity.ok(updatedOffering.get());
-        }
-
+    public Offering updateOffering(@PathVariable long id, @Valid @RequestBody OfferingRequest updatedOfferingRequest){
+        return service.update(id, updatedOfferingRequest);
     }
 
     @DeleteMapping("/api/offerings/{id}")
-    public ResponseEntity<Offering> deactivateOffering(@PathVariable long id){
-        Optional<Offering> deactivatedOffering = service.deactivate(id);
-        if(deactivatedOffering.isEmpty()){
-            return ResponseEntity.notFound().build();
-        } else {
-            return ResponseEntity.ok(deactivatedOffering.get());
-        }
+    public Offering deactivateOffering(@PathVariable long id) {
+        return service.deactivate(id);
     }
 
 }

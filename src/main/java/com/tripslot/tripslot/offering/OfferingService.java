@@ -4,7 +4,6 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
 
@@ -30,36 +29,36 @@ public class OfferingService {
     }
 
     //find offering by id
-    public Optional<Offering> findById(long id){
-        return Optional.ofNullable(offerings.get(id));
+    public Offering findById(long id) {
+        Offering offering = offerings.get(id);
+        if (offering == null) {
+            throw new OfferingNotFoundException(id);
+        }
+        return offering;
     }
 
     //update an offering
-    public Optional<Offering> update(long id, OfferingRequest newInput){
-        Optional<Offering> offering = findById(id);
-        if(offering.isEmpty()){
-            return Optional.empty();
-        }
+    public Offering update(long id, OfferingRequest newInput){
+        Offering offering = findById(id);
+        //no isEmpty check needed
         Offering updatedOffering = new Offering(id, newInput.title(), newInput.description(),
                 newInput.category(), newInput.location(), newInput.latitude(),
-                newInput.longitude(), newInput.priceCents(), newInput.durationMinutes(), offering.get().active());
+                newInput.longitude(), newInput.priceCents(), newInput.durationMinutes(), offering.active());
 
         offerings.replace(id, updatedOffering);
-        return Optional.of(updatedOffering);
+        return updatedOffering;
     }
 
     //deactivate an offering
-    public Optional<Offering> deactivate(long id){
-        Optional<Offering> offering = findById(id);
-        if(offering.isEmpty()){
-            return Optional.empty();
-        }
-        Offering deactivatedOffering = new Offering(id, offering.get().title(), offering.get().description(),
-                offering.get().category(), offering.get().location(), offering.get().latitude(),
-                offering.get().longitude(), offering.get().priceCents(), offering.get().durationMinutes(), false);
+    public Offering deactivate(long id){
+        Offering offering = findById(id);
+        //no isEmpty check needed
+        Offering deactivatedOffering = new Offering(id, offering.title(), offering.description(),
+                offering.category(), offering.location(), offering.latitude(),
+                offering.longitude(), offering.priceCents(), offering.durationMinutes(), false);
 
         offerings.replace(id, deactivatedOffering);
-        return Optional.of(deactivatedOffering);
+        return deactivatedOffering;
     }
 
 
