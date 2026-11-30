@@ -3,6 +3,7 @@ package com.tripslot.tripslot.offering;
 import com.tripslot.tripslot.common.PageResponse;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -18,8 +19,24 @@ public class OfferingService {
         this.repository = repository;
     }
 
-    public PageResponse<OfferingResponse> findAll(Pageable pageRequest){
-        Page<Offering> page = repository.findAll(pageRequest); //repository returns a page
+
+    public PageResponse<OfferingResponse> search(String location, Category category, Integer minPrice, Integer maxPrice, Pageable pageRequest){
+        Specification<Offering> spec = OfferingSpecifications.isActive();
+        if (location != null) {
+            spec = spec.and(OfferingSpecifications.hasLocation(location));
+        }
+        if (category != null){
+            spec = spec.and(OfferingSpecifications.hasCategory(category));
+        }
+        if (minPrice != null){
+            spec = spec.and(OfferingSpecifications.priceAtLeast(minPrice));
+        }
+        if (maxPrice != null){
+            spec = spec.and(OfferingSpecifications.priceAtMost(maxPrice));
+        }
+
+        //repository returns a page
+        Page<Offering> page = repository.findAll(spec, pageRequest);
 
         //we turn the contents of page into a List of OfferingResponse
         List<OfferingResponse> responseList = new ArrayList<>();
@@ -35,6 +52,7 @@ public class OfferingService {
                 page.getTotalElements(),
                 page.getTotalPages()
         );
+
     }
 
     public OfferingResponse create(OfferingRequest input){

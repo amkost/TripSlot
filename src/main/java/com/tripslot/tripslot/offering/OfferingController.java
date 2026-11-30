@@ -17,8 +17,13 @@ public class OfferingController {
 
 
     @GetMapping("/api/offerings")
-    public PageResponse<OfferingResponse> getOfferings(@ParameterObject Pageable pageable) {
-        return service.findAll(pageable);
+    public PageResponse<OfferingResponse> getOfferings(
+            @RequestParam(required = false) String location,
+            @RequestParam(required = false) Category category,
+            @RequestParam(required = false) Integer minPrice,
+            @RequestParam(required = false) Integer maxPrice,
+            @ParameterObject Pageable pageable) {
+        return service.search(location, category, minPrice, maxPrice, pageable);
     }
 
     @PostMapping("/api/offerings")
