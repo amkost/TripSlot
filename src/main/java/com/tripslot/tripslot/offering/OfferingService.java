@@ -1,11 +1,13 @@
 package com.tripslot.tripslot.offering;
 
+import com.tripslot.tripslot.common.PageResponse;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import java.util.concurrent.atomic.AtomicLong;
 
 @Service
 public class OfferingService {
@@ -16,14 +18,23 @@ public class OfferingService {
         this.repository = repository;
     }
 
-    //return list of all offerings
-    public List<OfferingResponse> findAll(){
-        List<Offering> offerings = repository.findAll();
-        List<OfferingResponse> result = new ArrayList<>();
-        for(Offering offering : offerings) {
-            result.add(toResponse(offering));
+    public PageResponse<OfferingResponse> findAll(Pageable pageRequest){
+        Page<Offering> page = repository.findAll(pageRequest); //repository returns a page
+
+        //we turn the contents of page into a List of OfferingResponse
+        List<OfferingResponse> responseList = new ArrayList<>();
+        for(Offering offering : page.getContent()){
+            responseList.add(toResponse(offering));
         }
-        return result;
+
+        //we build the PageResponse using the List
+        return new PageResponse<>(
+                responseList,
+                page.getNumber(),
+                page.getSize(),
+                page.getTotalElements(),
+                page.getTotalPages()
+        );
     }
 
     public OfferingResponse create(OfferingRequest input){
@@ -104,4 +115,3 @@ public class OfferingService {
 
 
 }
-

@@ -1,10 +1,12 @@
 package com.tripslot.tripslot.offering;
 
+import com.tripslot.tripslot.common.PageResponse;
 import jakarta.validation.Valid;
+import org.springdoc.core.annotations.ParameterObject;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
 
 @RestController
 public class OfferingController {
@@ -15,8 +17,8 @@ public class OfferingController {
 
 
     @GetMapping("/api/offerings")
-    public List<OfferingResponse> getOfferings() {
-        return service.findAll();
+    public PageResponse<OfferingResponse> getOfferings(@ParameterObject Pageable pageable) {
+        return service.findAll(pageable);
     }
 
     @PostMapping("/api/offerings")
@@ -27,7 +29,7 @@ public class OfferingController {
 
     @GetMapping("/api/offerings/{id}")
     public OfferingResponse getOffering(@PathVariable long id) {
-        return service.findById(id);   // always a 200 if it gets here
+        return service.findById(id);
     }
 
     @PutMapping("/api/offerings/{id}")
