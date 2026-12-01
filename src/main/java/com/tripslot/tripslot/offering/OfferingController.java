@@ -3,8 +3,8 @@ package com.tripslot.tripslot.offering;
 import com.tripslot.tripslot.common.PageResponse;
 import jakarta.validation.Valid;
 import org.springdoc.core.annotations.ParameterObject;
-import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
@@ -22,6 +22,7 @@ public class OfferingController {
             @RequestParam(required = false) Category category,
             @RequestParam(required = false) Integer minPrice,
             @RequestParam(required = false) Integer maxPrice,
+            @PageableDefault(sort = "id")
             @ParameterObject Pageable pageable) {
         return service.search(location, category, minPrice, maxPrice, pageable);
     }
